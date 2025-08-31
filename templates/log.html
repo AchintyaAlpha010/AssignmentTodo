@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Habits</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8">Log Today's Habits</h1>
+        
+        <form method="post" class="bg-white rounded-lg shadow-md p-6">
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="habit">Habit</label>
+                <select name="habit_id" id="habit" class="shadow border rounded w-full py-2 px-3 text-gray-700">
+                    {% for habit in habits %}
+                    <option value="{{ habit['id'] }}">{{ habit['habit_name'] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="time_of_day">Time of Day</label>
+                <select name="time_of_day" id="time_of_day" class="shadow border rounded w-full py-2 px-3 text-gray-700">
+                    <option value="morning">Morning</option>
+                    <option value="afternoon">Afternoon</option>
+                    <option value="night">Night</option>
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-gray-700 text-sm font-bold mb-2" for="completed">Completed?</label>
+                <select name="completed" id="completed" class="shadow border rounded w-full py-2 px-3 text-gray-700">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+            
+            <div class="flex items-center justify-between">
+                <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded" type="submit">
+                    Log Habit
+                </button>
+                <a href="/" class="text-blue-500 hover:text-blue-700">Back to Dashboard</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

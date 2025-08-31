@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-day, initial-scale=1.0">
+    <title>History & Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8">History & Analytics</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+           
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Weekly Completion Rate</h2>
+                <canvas id="completionChart" width="400" height="300"></canvas>
+            </div>
+
+           
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Skip Risk Trend</h2>
+                <canvas id="riskChart" width="400" height="300"></canvas>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-md p-6 md:col-span-2">
+                <h2 class="text-xl font-semibold mb-4">Time of Day Completion Rate</h2>
+                <canvas id="timeChart" width="600" height="300"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6 mt-6">
+            <h2 class="text-xl font-semibold mb-4">Recent Habit History</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white">
+                    <thead>
+                        <tr>
+                            <th class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Habit</th>
+                            <th class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                            <th class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                            <th class="py-2 px-4 border-b border-gray-200 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in history_data[:10] %}
+                        <tr>
+                            <td class="py-2 px-4 border-b border-gray-200">{{ entry.habit_name }}</td>
+                            <td class="py-2 px-4 border-b border-gray-200">{{ entry.date }}</td>
+                            <td class="py-2 px-4 border-b border-gray-200">{{ entry.time_of_day }}</td>
+                            <td class="py-2 px-4 border-b border-gray-200">
+                                {% if entry.completed == 1 %}
+                                <span class="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">Yes</span>
+                                {% else %}
+                                <span class="px-2 py-1 bg-red-100 text-red-800 rounded-full text-xs">No</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="text-center mt-8">
+            <a href="/export" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded mr-4">
+                Export CSV
+            </a>
+            <a href="/" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <script>
+       
+        const completionData = {{ completion_rates|safe }};
+        const riskData = {{ risk_trends|safe }};
+        const timeData = {{ time_completion|safe }};
+
+     
+        var completionCtx = document.getElementById('completionChart').getContext('2d');
+        var completionChart = new Chart(completionCtx, {
+            type: 'bar',
+            data: {
+                labels: completionData.map(item => `Week ${item.week}`),
+                datasets: [{
+                    label: 'Completion Rate %',
+                    data: completionData.map(item => item.completed),
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Percentage'
+                        }
+                    }
+                }
+            }
+        });
+
+        
+        var riskCtx = document.getElementById('riskChart').getContext('2d');
+        var riskChart = new Chart(riskCtx, {
+            type: 'line',
+            data: {
+                labels: riskData.map(item => item.date),
+                datasets: [{
+                    label: 'Skip Risk %',
+                    data: riskData.map(item => item.risk),
+                    fill: false,
+                    borderColor: 'rgb(255, 99, 132)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Percentage'
+                        }
+                    }
+                }
+            }
+        });
+
+        var timeCtx = document.getElementById('timeChart').getContext('2d');
+        var timeChart = new Chart(timeCtx, {
+            type: 'bar',
+            data: {
+                labels: timeData.map(item => item.time_of_day),
+                datasets: [{
+                    label: 'Completion Rate by Time %',
+                    data: timeData.map(item => item.completion_rate),
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.2)',
+                        'rgba(54, 162, 235, 0.2)',
+                        'rgba(75, 192, 192, 0.2)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(75, 192, 192, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Percentage'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">Daily Habit Risk Predictor</h1>
+        
+        
+        <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-700">Today's Skip Risk Predictions</h2>
+            
+            {% for prediction in predictions %}
+            <div class="mb-4 p-4 rounded-lg {% if prediction.risk_score > 0.7 %}bg-red-100{% elif prediction.risk_score > 0.4 %}bg-yellow-100{% else %}bg-green-100{% endif %}">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-medium">{{ prediction.habit_name.title() }}</h3>
+                    <span class="text-sm font-bold">{{ "%.0f"|format(prediction.risk_score * 100) }}% skip risk</span>
+                </div>
+                <p class="text-sm text-gray-600 mt-2">{{ prediction.nudge_message }}</p>
+                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                    <div class="{% if prediction.risk_score > 0.7 %}bg-red-600{% elif prediction.risk_score > 0.4 %}bg-yellow-600{% else %}bg-green-600{% endif %} h-2 rounded-full" 
+                         style="width: {{ prediction.risk_score * 100 }}%"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+   
+        <div class="text-center space-x-4">
+            <a href="/log" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                Log Today's Habits
+            </a>
+            <a href="/add_habit" class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded">
+                Add New Habit
+            </a>
+            <a href="/history" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                View Analytics
+            </a>
+            <a href="/train" class="bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded">
+                Retrain Model
+            </a>
+            <a href="/export" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
+                Export Data
+            </a>
+        </div>
+    </div>
+</body>
+</html>
